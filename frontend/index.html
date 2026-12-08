@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinLens · 上市公司财报分析引擎</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/vendor/echarts.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand"><span class="brand-mark">F</span><span>FinLens</span><span class="brand-sub">财报分析引擎</span></div>
+    <nav><a href="#how">方法论</a><a href="#report-section" id="nav-report" class="hidden">分析报告</a><span class="nav-tag">可解释 · 规则驱动</span></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">FINANCIAL STATEMENT ANALYTICS</p>
+      <h1>一套引擎，两种入口。<br>让财报自己说话。</h1>
+      <p class="lede">输入股票代码，自动拉取 A股 / 港股多期年报；或上传三大报表模板——面向二级市场投资者，也面向 PEVC 与未上市企业管理层。</p>
+      <div class="hero-points">
+        <span>杜邦分解</span><span>五维评分</span><span>9 类会计红旗</span><span>数据缺失自动降级</span>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="stock" role="tab">股票代码</button>
+        <button class="tab" data-tab="upload" role="tab">上传报表</button>
+      </div>
+
+      <form id="stock-form" class="panel active">
+        <label>市场</label>
+        <div class="segmented" id="market-seg">
+          <button type="button" class="seg active" data-market="A股">A股</button>
+          <button type="button" class="seg" data-market="港股">港股</button>
+        </div>
+        <label for="stock-code">代码</label>
+        <input id="stock-code" placeholder="例如 600519 / 00700" autocomplete="off">
+        <label for="period-count">分析期数</label>
+        <select id="period-count">
+          <option value="4">最近 4 期年报</option>
+          <option value="6">最近 6 期年报</option>
+          <option value="8" selected>最近 8 期年报</option>
+        </select>
+        <button type="submit" class="primary-btn" id="stock-submit">生成分析报告</button>
+        <p class="hint">数据来自公开财报接口，首次拉取约需数秒。</p>
+      </form>
+
+      <form id="upload-form" class="panel">
+        <label for="company-name">企业 / 项目名称</label>
+        <input id="company-name" placeholder="选填，例如 XX 科技有限公司">
+        <label for="currency">报告币种</label>
+        <input id="currency" value="CNY" placeholder="CNY / HKD / USD">
+        <label for="excel-file">财报 Excel</label>
+        <div class="file-drop" id="file-drop">
+          <input type="file" id="excel-file" accept=".xlsx,.xlsm" hidden>
+          <span id="file-name">点击选择文件，或将 Excel 拖到此处</span>
+        </div>
+        <a class="template-link" href="/api/template">↓ 下载标准模板（含填写说明）</a>
+        <button type="submit" class="primary-btn" id="upload-submit">生成分析报告</button>
+        <p class="hint">至少填写 2 期数据；缺失科目对应的指标会自动跳过。</p>
+      </form>
+
+      <div id="error-box" class="error-box hidden"></div>
+      <div id="loading" class="loading hidden"><span class="spinner"></span>正在读取数据并运行分析引擎…</div>
+    </div>
+  </section>
+
+  <section id="how" class="method">
+    <div class="section-title"><h2>分析框架</h2><span>从原始科目到可解释信号</span></div>
+    <div class="feature-grid">
+      <div class="feature"><b>01 / 数据归一化</b><h3>双入口统一模型</h3><p>公开接口与用户上传的数据被映射到同一套标准字段，分析层无需关心数据来源。</p></div>
+      <div class="feature"><b>02 / 指标计算</b><h3>比率与杜邦分解</h3><p>盈利、成长、偿债、营运、现金流五组指标，ROE 拆解为净利率 × 周转率 × 权益乘数。</p></div>
+      <div class="feature"><b>03 / 异常识别</b><h3>可解释红旗规则</h3><p>存贷双高、应收激增、利润与现金流背离等 9 类规则，逐条给出依据与核查建议。</p></div>
+      <div class="feature"><b>04 / 结果呈现</b><h3>评分 + 图表 + 报告</h3><p>五维评分与趋势图一目了然，文字摘要由规则模板生成，可导出 PDF 存档。</p></div>
+    </div>
+  </section>
+
+  <section id="report-section" class="report hidden">
+    <div class="section-title"><h2>分析报告</h2><span id="report-meta"></span><button class="ghost-btn" onclick="window.print()">导出 PDF</button></div>
+
+    <div class="score-row">
+      <div class="score-card"><div class="score-label">综合评分</div><div class="score-big" id="overall-score">—</div><div class="score-note">五维指标分段加权</div></div>
+      <div class="score-card radar-card"><div id="radar" class="chart radar"></div></div>
+      <div class="score-card dims"><div id="dim-scores"></div></div>
+    </div>
+
+    <div class="summary-card"><h3>核心结论</h3><ul id="summary-list"></ul></div>
+
+    <div class="chart-grid">
+      <div class="chart-card"><h3>收入 / 净利润 / 经营现金流</h3><div id="chart-trend" class="chart"></div><p class="chart-caption">单位：报告币种（亿元）</p></div>
+      <div class="chart-card"><h3>利润率与 ROE 走势</h3><div id="chart-margin" class="chart"></div></div>
+      <div class="chart-card"><h3>杠杆与现金含量</h3><div id="chart-risk" class="chart"></div></div>
+      <div class="chart-card"><h3>财务比率明细</h3><div class="table-scroll"><table id="ratio-table"></table></div></div>
+    </div>
+
+    <div class="flags-card"><h3>会计红旗 <span id="flag-count"></span></h3><div id="flags-list"></div></div>
+
+    <details class="raw-card"><summary>展开原始标准化数据</summary><div class="table-scroll"><table id="raw-table"></table></div></details>
+    <p class="disclaimer" id="disclaimer"></p>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap">FinLens · 财务研究与辅助分析工具 · 不构成投资建议</div></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
