@@ -100,7 +100,7 @@ finlens/
 - 所有输出为规则引擎基于公开数据的计算结果，**不构成任何投资建议**。
 - 若未来产品化，将改用官方披露平台（如巨潮资讯）数据源或取得相应数据授权。
 
-英文版（便于国际招生官阅读）：
+英文版：
 
 > Financial data is sourced from public periodic reports disclosed by listed companies, retrieved via the open-source `akshare` library. This project is a local research and educational tool only — it is not publicly deployed and does not provide investment advice. For production use, replace the data layer with official disclosure sources (e.g. CNINFO) or obtain proper licensing.
 
