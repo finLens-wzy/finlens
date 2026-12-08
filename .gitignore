@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# 录制中间产物（成片 MP4 保留，原始 webm / 截图不入库）
+demo_video/raw/
+demo_video/*.png
+*.webm
+
+# 测试生成物
+tests/filled_template.xlsx
+tests/last_*.json
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
